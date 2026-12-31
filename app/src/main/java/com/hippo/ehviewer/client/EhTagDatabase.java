@@ -22,7 +22,7 @@ import android.util.Pair;
 
 import androidx.annotation.Nullable;
 
-import com.google.firebase.crashlytics.FirebaseCrashlytics;
+import com.hippo.ehviewer.Analytics;
 import com.hippo.ehviewer.AppConfig;
 import com.hippo.ehviewer.EhApplication;
 import com.hippo.ehviewer.R;
@@ -184,6 +184,7 @@ public class EhTagDatabase {
         NAMESPACE_TO_PREFIX.put("female", "f:");
         NAMESPACE_TO_PREFIX.put("group", "g:");
         NAMESPACE_TO_PREFIX.put("language", "l:");
+        NAMESPACE_TO_PREFIX.put("location", "loc:");
         NAMESPACE_TO_PREFIX.put("male", "m:");
         NAMESPACE_TO_PREFIX.put("misc", "");
         NAMESPACE_TO_PREFIX.put("mixed", "x:");
@@ -197,6 +198,7 @@ public class EhTagDatabase {
         PREFIX_TO_NAMESPACE.put("f:", "female");
         PREFIX_TO_NAMESPACE.put("g:", "group");
         PREFIX_TO_NAMESPACE.put("l:", "language");
+        PREFIX_TO_NAMESPACE.put("loc:", "location");
         PREFIX_TO_NAMESPACE.put("m:", "male");
         PREFIX_TO_NAMESPACE.put("", "misc");
         PREFIX_TO_NAMESPACE.put("x:", "mixed");
@@ -331,7 +333,7 @@ public class EhTagDatabase {
             return true;
         } catch (Throwable t) {
             ExceptionUtils.throwIfFatal(t);
-            FirebaseCrashlytics.getInstance().recordException(t);
+            Analytics.recordException(t);
             return false;
         }
     }
@@ -355,7 +357,7 @@ public class EhTagDatabase {
             instance = null;
         }
 
-        IoThreadPoolExecutor.getInstance().execute(() -> {
+        IoThreadPoolExecutor.Companion.getInstance().execute(() -> {
             if (!lock.tryLock()) {
                 return;
             }
@@ -451,5 +453,8 @@ public class EhTagDatabase {
         }
 
         return searchList;
+    }
+    public List<Tag> getTagList() {
+        return tagList;
     }
 }

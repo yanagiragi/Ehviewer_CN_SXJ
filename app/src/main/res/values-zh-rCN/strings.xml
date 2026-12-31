@@ -45,6 +45,8 @@
     <string name="register">注册</string>
     <string name="sign_in_via_webview">通过网页登录</string>
     <string name="sign_in_via_cookies">通过 Cookie 登录</string>
+    <string name="webview_unavailable_title">系统 WebView 不可用</string>
+    <string name="webview_unavailable_message">系统自带的 Android 系统 WebView 无法正常加载（可能已损坏或与系统架构不匹配）。请在应用商店更新「Android 系统 WebView」、在开发者选项中切换 WebView 实现，或使用「通过 Cookie 登录」。</string>
     <string name="display_name_dialog_title">输入昵称</string>
     <string name="display_name">昵称</string>
     <string name="display_name_is_empty">昵称为空</string>
@@ -98,6 +100,11 @@
     <string name="error_please_login_first">请先登陆</string>
     <string name="error_empty_html">页面内容为空</string>
     <string name="error_cant_get_image">无法获取图片</string>
+    <string name="error_igneous_wrong">错误的igneous\n检查账号里站权限后重新登录</string>
+    <string name="gallery_gl_fallback_title">OpenGL 渲染器不可用</string>
+    <string name="gallery_gl_fallback_message">当前设备暂时无法初始化 EGL。请返回后稍后重试。</string>
+    <string name="gallery_gl_fallback_action_close">返回</string>
+    <string name="gallery_gl_fallback_toast">GL 渲染失败，已切换到安全占位页</string>
 
     <string name="kokomade_tip">设置->Eh->画廊站点->e-hentai</string>
 
@@ -111,6 +118,9 @@
     <string name="press_twice_exit">再按一次退出</string>
     <string name="content_layout_restore_tip">点击重试</string>
     <string name="write_rationale">EhViewer 将申请设备存储空间访问权限以便下载画廊。您愿意授权吗？</string>
+    <string name="public_storage_permission_message">授予文件管理权限后，可以继续读取以前保存在公共目录 EhViewer 中的下载。暂不授予时，新的下载会保存到应用专属目录。</string>
+    <string name="public_storage_permission_grant">授予权限</string>
+    <string name="public_storage_permission_later">暂不</string>
     <string name="you_rejected_me">好痛</string>
     <string name="analytics_explain">您同意让开发者收集您的设备信息与使用情况吗？这将对开发有很大帮助。&lt;br&gt;&lt;br&gt;数据统计服务由 Google Analytics for Firebase 提供，其隐私政策可在 &lt;a href=&quot;https://www.google.com/policies/privacy/&quot;&gt;https://www.google.com/policies/privacy/&lt;/a&gt; 查看。&lt;br&gt;&lt;br&gt;若您同意参与数据统计，您的设备信息与应用使用情况将会被记录，其包括但不限于：Android API 版本、设备型号、语言所在地、本应用版本号、会话时长、应用功能使用次数。开发者承诺以下信息并不会被记录：电话号码、电子邮件地址、IMEI。&lt;br&gt;&lt;br&gt;在您同意参与数据统计之前，您的信息不会被记录。&lt;br&gt;&lt;br&gt;被记录的数据会由 Google Analytics for Firebase 进行分析，分析报表仅可被本应用开发者访问。</string>
     <string name="get_it">知道了</string>
@@ -127,6 +137,7 @@
     <!-- Update -->
     <string name="new_version">新版本</string>
     <string name="update">更新</string>
+    <string name="update_dialog_sponsor">赏饭给作者</string>
     <string name="update_fail">检查更新失败</string>
     <string name="update_fail_info">点击 是 跳转至Github主页</string>
     <string name="update_to">更新至</string>
@@ -167,6 +178,7 @@
     <string name="search_normal">普通搜索</string>
     <string name="search_advance">高级选项</string>
     <string name="search_image">图片搜索</string>
+    <string name="tag_search_entrance">标签检索</string>
     <string name="search_normal_search">一般搜索</string>
     <string name="search_subscription_search">订阅搜索</string>
     <string name="search_specify_uploader">指定上传者</string>
@@ -334,6 +346,11 @@
     <string name="gallery_previews">画廊预览</string>
     <string name="go_to">跳页</string>
     <string name="tag_filter">标签过滤</string>
+    <string name="tag_selector_search_hint">搜索标签…</string>
+    <string name="tag_selector_selected_count">已选: %d</string>
+    <string name="tag_selector_selected_section_title">已选标签</string>
+    <string name="tag_selector_empty_selected">暂无已选标签</string>
+    <string name="tag_selector_other_group">其他</string>
 
     <!-- Download -->
     <string name="scene_download_title">共%s个画廊 - %s</string>
@@ -364,6 +381,7 @@
     <string name="download_labels">下载标签</string>
     <string name="download_sort_list">排序</string>
     <string name="download_filter_by_status">根据状态过滤</string>
+    <string name="download_filter_by_kind">根据类型过滤</string>
     <string name="download_status_all">全部</string>
     <string name="sort_download_list">对内容排序</string>
     <string name="default_sort">默认</string>
@@ -373,13 +391,26 @@
     <string name="sort_by_create_time_desc">按创建时间降序</string>
     <string name="sort_by_rating_asc">按评分升序</string>
     <string name="sort_by_rating_desc">按评分降序</string>
+    <string name="sort_by_name_asc">按名称升序</string>
+    <string name="sort_by_name_desc">按名称降序</string>
+    <string name="sort_by_file_size_asc">按文件大小升序</string>
+    <string name="sort_by_file_size_desc">按文件大小降序</string>
     <string name="download_start_all">全部开始</string>
     <string name="download_stop_all">全部停止</string>
     <string name="download_reset_reading_progress">重置阅读进度</string>
     <string name="download_search_gallery">搜索画廊</string>
     <string name="download_search_hint">输入关键字</string>
     <string name="reset_reading_progress_message">重置所有已下载画廊的阅读进度？</string>
+    <string name="reset_reading_progress_processing">正在重置阅读进度...</string>
+    <string name="reset_reading_progress_done">阅读进度重置完毕</string>
     <string name="download_service_label">EhViewer 下载服务</string>
+    <string name="archiver_download_service_label">EhViewer 档案下载</string>
+    <string name="archiver_download_pause">暂停</string>
+    <string name="archiver_download_resume">继续</string>
+    <string name="archiver_download_paused">已暂停</string>
+    <string name="archiver_download_restart_no_range">服务器不支持断点续传，将重新下载</string>
+    <string name="archiver_download_cancel">取消下载</string>
+    <string name="archiver_download_cancel_confirm">取消后将删除已下载的档案文件，确定吗？</string>
     <string name="download_speed_text">%s</string>
     <string name="download_speed_text_2">%1$s，剩余 %2$s</string>
     <string name="remember_download_label">记住下载标签</string>
@@ -403,6 +434,8 @@
     <string name="no_history">这里是阅读历史</string>
     <string name="clear_all">全部清除</string>
     <string name="clear_all_history">清除所有阅读历史？</string>
+    <string name="clear_search_history">清空搜索记录</string>
+    <string name="clear_search_history_confirm">清空所有搜索记录？</string>
 
     <!-- Filter -->
     <string name="filter">屏蔽画廊</string>
@@ -456,6 +489,10 @@
     <string name="page_menu_share">@string/share</string>
     <string name="page_menu_save">保存</string>
     <string name="page_menu_save_to">保存到 …</string>
+    <string name="page_menu_save_origin">保存原图</string>
+    <string name="page_menu_save_origin_to">保存原图到 …</string>
+    <string name="page_menu_save_origin_loading">正在获取原图…</string>
+    <string name="page_menu_save_origin_already">当前图片已是原图</string>
     <string name="page_menu_add_bookmark">添加书签</string>
     <string name="gallery_menu_title">菜单</string>
     <string name="share_image">分享图片</string>
@@ -525,11 +562,20 @@
     <string name="settings_eh_cellular_network_warning">移动网络警告</string>
 
     <string name="settings_read">阅读</string>
+    <string name="settings_read_picture_decoding_method">图片解码方式</string>
+    <string name="settings_read_picture_decoding_method_origin">系统解码</string>
+    <string name="settings_read_picture_decoding_method_native">开源C++解码库</string>
     <string name="settings_read_screen_rotation">屏幕方向</string>
     <string name="settings_read_screen_rotation_default">系统默认</string>
     <string name="settings_read_screen_rotation_portrait">竖屏</string>
     <string name="settings_read_screen_rotation_landscape">横屏</string>
     <string name="settings_read_screen_rotation_sensor">自动旋转</string>
+    <string name="settings_read_refresh_rate">刷新率</string>
+    <string name="settings_read_refresh_rate_default">系统默认</string>
+    <string name="settings_read_refresh_rate_60">60 Hz</string>
+    <string name="settings_read_refresh_rate_90">90 Hz</string>
+    <string name="settings_read_refresh_rate_120">120 Hz</string>
+    <string name="settings_read_refresh_rate_max">屏幕最高</string>
     <string name="settings_read_reading_direction">阅读方向</string>
     <string name="settings_read_reading_direction_left_to_right">从左至右</string>
     <string name="settings_read_reading_direction_right_to_Left">从右至左</string>
@@ -579,6 +625,8 @@
     <string name="settings_download_download_origin_image_summary">这很危险！勾选此项会导致下载配额与GP迅速流失</string>
     <string name="settings_download_download_order_by_asc">正序下载</string>
     <string name="settings_download_download_order_by_asc_summary">下载全部画廊时正序下载</string>
+    <string name="settings_download_sync_while_reading">观看时同步下载</string>
+    <string name="settings_download_sync_while_reading_summary">在浏览未下载画廊时，自动将浏览到的图片保存到下载目录</string>
     <string name="settings_download_media_scan">允许媒体扫描</string>
     <string name="settings_download_media_scan_summary_on">请避免他人翻看你的图库应用</string>
     <string name="settings_download_media_scan_summary_off">大多数图库应用将不会显示下载目录中的图片</string>
@@ -592,6 +640,8 @@
     <string name="settings_download_clean_redundancy_summary">清理下载目录中不在下载列表里的图片文件</string>
     <string name="settings_download_clean_redundancy_no_redundancy">未发现冗余</string>
     <string name="settings_download_clean_redundancy_done">完成冗余清理，共清理 %d 项</string>
+    <string name="settings_download_clean_invalid_download_summary">清空任何无效的下载项，尤其是下载未完整的下载项，不会清空已完成的下载项</string>
+    <string name="settings_download_clean_invalid_download">清空无效的下载项</string>
 
     <string name="settings_advanced">高级</string>
     <string name="settings_advanced_save_parse_error_body">解析失败时保存页面内容</string>
@@ -867,6 +917,14 @@
     <string name="wifi_send_bookmark">迁移书签</string>
     <string name="wifi_send_favorite">迁移本地收藏</string>
     <string name="wifi_send_download">迁移下载数据</string>
+    <string name="wifi_send_download_location">迁移下载目录</string>
+    <string name="wifi_download_dir_empty">未找到可迁移的画廊文件夹</string>
+    <string name="wifi_download_dir_no_location">本机未设置下载目录</string>
+    <string name="wifi_download_dir_migrating">正在迁移 %1$s（%2$d/%3$d 个文件）</string>
+    <string name="wifi_download_dir_manifest_received">%1$s（%2$d/%3$d）：跳过 %4$d，待传 %5$d</string>
+    <string name="wifi_download_dir_file_done">已接收文件：%s</string>
+    <string name="wifi_download_dir_files_progress">已接收 %d 个文件</string>
+    <string name="wifi_download_dir_file_failed">文件校验失败，已丢弃</string>
     <string name="wifi_send_done">该项数据迁移完毕</string>
     <string name="wifi_send_start">开始迁移%s</string>
     <string name="wifi_send_stop">暂停迁移%s</string>
@@ -924,13 +982,40 @@
     <string name="cookie_in_clipboard_incorrect">Cookie格式不正确</string>
     <string name="settings_download_timeout">下载超时时间</string>
     <string name="download_timeout_unlimited">无上限</string>
-    <string name="settings_download_timeout_summary">%s(S),下载一张图片的最大可用时长。</string>
+    <string name="settings_download_timeout_summary">连续 %s 秒没有新数据则中断当前图片。</string>
+    <string name="settings_download_timeout_summary_default">连续 10 秒没有新数据则中断当前图片。</string>
     <string name="have_new_version">点击查看新的画廊版本</string>
     <string name="archiver_downloading">档案下载中 %s</string>
     <string name="order">排序</string>
     <string name="sort_by_pub_time">按上传时间</string>
     <string name="sort_by_fav_time">按收藏时间</string>
     <string name="settings_eh_sign_out_restart">正在为您自动重启，请稍候</string>
+    <string name="settings_eh_theme_auto_switch">深色跟随系统</string>
+    <string name="settings_eh_system_theme">系统主题</string>
 
+    <!-- S-Pen Actions(Samsung only) -->
+    <string name="spen_previous_page">上一页</string>
+    <string name="spen_next_page">下一页</string>
+    <string name="category_all">全部</string>
+
+    <string name="import_local_archive">导入本地压缩包</string>
+    <string name="import_archive_title">选择压缩包文件</string>
+    <string name="import_archive_failed">压缩包导入失败</string>
+    <string name="archive_permission_lost">访问压缩包的权限已丢失，请重新导入压缩包文件。</string>
+    <string name="import_archive_processing">正在处理压缩包…</string>
+    <string name="import_archive_invalid_format">不支持的压缩包格式</string>
+    <string name="import_archive_already_imported">压缩包已导入</string>
+    <string name="import_archive_success">压缩包导入成功</string>
+    <string name="archive_not_accessible">压缩包文件无法访问</string>
+    <string name="imported_archive_info_title">本地导入信息</string>
+    <string name="imported_archive_info_message">这是从本地存储中导入的项目</string>
+    <string name="imported_archive_category">本地导入</string>
+    <string name="import_local_album">导入本地相册</string>
+    <string name="import_album_title">选择图片文件夹</string>
+    <string name="import_album_processing">正在导入相册…</string>
+    <string name="import_album_failed">相册导入失败</string>
+    <string name="import_album_no_images">所选文件夹中没有支持的图片</string>
+    <string name="import_album_already_imported">相册已导入</string>
+    <string name="import_album_success">成功导入 %d 张图片</string>
 
 </resources>

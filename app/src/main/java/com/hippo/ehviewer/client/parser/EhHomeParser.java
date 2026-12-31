@@ -2,7 +2,7 @@ package com.hippo.ehviewer.client.parser;
 
 import android.util.Log;
 
-import com.google.firebase.crashlytics.FirebaseCrashlytics;
+import com.hippo.ehviewer.Analytics;
 import com.hippo.ehviewer.client.data.HomeDetail;
 import com.hippo.ehviewer.client.exception.EhException;
 import com.hippo.lib.yorozuya.NumberUtils;
@@ -48,7 +48,7 @@ public class EhHomeParser {
             parseModerationPower(moderationPower, homeDetail);
         } catch (Exception e ) {
             Log.e(TAG, "数据结构错误");
-            FirebaseCrashlytics.getInstance().recordException(e);
+            Analytics.recordException(e);
         }
 
         return homeDetail;
@@ -93,8 +93,8 @@ public class EhHomeParser {
         long used = NumberUtils.parseLongSafely(getGroupIntString(1,matcher), -1L);
         long total = NumberUtils.parseLongSafely(getGroupIntString(2,matcher), -1L);
         long resetCost = NumberUtils.parseLongSafely(getGroupIntString(3,matcher), -1L);
-        homeDetail.setUsed(used);
-        homeDetail.setTotal(total);
+        homeDetail.used = used;
+        homeDetail.total = total;
         homeDetail.setResetCost(resetCost);
     }
 

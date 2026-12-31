@@ -23,6 +23,7 @@ import static com.hippo.ehviewer.ui.fragment.AdvancedFragment.LOADING_STATUS;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteException;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.os.Bundle;
 import android.os.Handler;
@@ -74,6 +75,7 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 public class EhDB {
 
@@ -116,9 +118,9 @@ public class EhDB {
                         "\"ENABLE\" INTEGER);");
                 db.execSQL("INSERT INTO \"FILTER2\" (" +
                         "_id, MODE, TEXT, ENABLE)" +
-                        "SELECT _id, MODE, TEXT, 1 FROM FILTER;");
-                db.execSQL("DROP TABLE FILTER");
-                db.execSQL("ALTER TABLE FILTER2 RENAME TO FILTER");
+                        "SELECT _id, MODE, TEXT, 1 FROM [FILTER];");
+                db.execSQL("DROP TABLE [FILTER]");
+                db.execSQL("ALTER TABLE FILTER2 RENAME TO [FILTER]");
             case 3: // 3 to 4, add PAGE_FROM and PAGE_TO column to QUICK_SEARCH
                 db.execSQL("CREATE TABLE " + "\"QUICK_SEARCH2\" (" +
                         "\"_id\" INTEGER PRIMARY KEY ," +
@@ -164,6 +166,21 @@ public class EhDB {
                         "\"RECLASS\" TEXT," + // 13: reclass
                         "\"CREATE_TIME\" INTEGER," + // 14: create_time
                         "\"UPDATE_TIME\" INTEGER);"); // 15: update_time
+            case 6: // 6 to 7, add ARCHIVE_URI column to DOWNLOADS table
+                try {
+                    db.execSQL("ALTER TABLE \"DOWNLOADS\" ADD COLUMN \"ARCHIVE_URI\" TEXT");
+                } catch (Exception e) {
+                    // Column might already exist, ignore the error
+                    Log.w("EhDB", "Failed to add ARCHIVE_URI column, might already exist", e);
+                    Analytics.recordException(e);
+                }
+            case 7: // 7 to 8, add LOCATION column to Gallery_Tags
+                try {
+                    db.execSQL("ALTER TABLE \"Gallery_Tags\" ADD COLUMN \"LOCATION\" TEXT");
+                } catch (Exception e) {
+                    Log.w("EhDB", "Failed to add LOCATION column, might already exist", e);
+                    Analytics.recordException(e);
+                }
         }
     }
 
@@ -404,7 +421,18 @@ public class EhDB {
 
     public static synchronized List<DownloadInfo> getAllDownloadInfo() {
         DownloadsDao dao = sDaoSession.getDownloadsDao();
-        List<DownloadInfo> list = dao.queryBuilder().orderDesc(DownloadsDao.Properties.Time).list();
+        List<DownloadInfo> list = new ArrayList<>();
+        try{
+            list = dao.queryBuilder().orderDesc(DownloadsDao.Properties.Time).list();
+        } catch (SQLiteException ignore) {
+            try {
+                sDaoSession.getDatabase().execSQL("ALTER TABLE \"DOWNLOADS\" ADD COLUMN \"ARCHIVE_URI\" TEXT");
+            } catch (Exception e) {
+                // Column might already exist, ignore the error
+                Log.w("EhDB", "Failed to add ARCHIVE_URI column, might already exist", e);
+                Analytics.recordException(e);
+            }
+        }
         // Fix state
         for (DownloadInfo info : list) {
             if (info.state == DownloadInfo.STATE_WAIT || info.state == DownloadInfo.STATE_DOWNLOAD) {
@@ -412,6 +440,28 @@ public class EhDB {
             }
         }
         return list;
+    }
+
+    public static synchronized void moveDownloadInfo(List<DownloadInfo> infos, int fromPosition, int toPosition){
+        if (fromPosition == toPosition) {
+            return;
+        }
+        DownloadsDao dao = sDaoSession.getDownloadsDao();
+        boolean reverse = fromPosition > toPosition;
+        int offset = reverse ? toPosition : fromPosition;
+        int limit = reverse ? fromPosition - toPosition + 1 : toPosition - fromPosition + 1;
+
+        List<DownloadInfo> list = infos.subList(offset, offset + limit);
+
+        int step = reverse ? 1 : -1;
+        int start = reverse ? limit - 1 : 0;
+        int end = reverse ? 0 : limit - 1;
+        long toTime = list.get(end).time;
+        for(int i = end; reverse ? i < start : i > start; i += step) {
+            list.get(i).setTime(list.get(i + step).getTime());
+        }
+        list.get(start).setTime(toTime);
+        dao.updateInTx(list);
     }
 
     // Insert or update
@@ -708,10 +758,13 @@ public class EhDB {
         List<QuickSearch> allList = dao.queryBuilder().orderAsc(QuickSearchDao.Properties.Time).list();
         for (int i = 0; i < quickSearchList.size(); i++) {
             QuickSearch newSearch = quickSearchList.get(i);
+            if (newSearch == null) {
+                continue;
+            }
             boolean insert = true;
             for (int j = 0; j < allList.size(); j++) {
                 QuickSearch exist = allList.get(j);
-                if (exist.keyword.equals(newSearch.keyword)) {
+                if (exist != null && Objects.equals(exist.keyword, newSearch.keyword)) {
                     insert = false;
                     break;
                 }
@@ -734,28 +787,46 @@ public class EhDB {
         dao.delete(quickSearch);
     }
 
+    /**
+     * 快速搜索项移动方法
+     * 用于调整快速搜索项的顺序，通过时间戳来实现位置调整
+     *
+     * @param fromPosition 起始位置
+     * @param toPosition   目标位置
+     */
     public static synchronized void moveQuickSearch(int fromPosition, int toPosition) {
+    // 如果起始位置和目标位置相同，则直接返回
         if (fromPosition == toPosition) {
             return;
         }
 
+    // 判断是否需要反向移动
         boolean reverse = fromPosition > toPosition;
+    // 计算偏移量，用于查询数据库时的起始位置
         int offset = reverse ? toPosition : fromPosition;
+    // 计算需要移动的项目数量
         int limit = reverse ? fromPosition - toPosition + 1 : toPosition - fromPosition + 1;
 
+    // 获取QuickSearchDao对象
         QuickSearchDao dao = sDaoSession.getQuickSearchDao();
+    // 查询需要移动的搜索项列表，按时间升序排列
         List<QuickSearch> list = dao.queryBuilder().orderAsc(QuickSearchDao.Properties.Time)
                 .offset(offset).limit(limit).list();
 
+    // 设置移动方向和起始、结束位置
         int step = reverse ? 1 : -1;
         int start = reverse ? limit - 1 : 0;
         int end = reverse ? 0 : limit - 1;
+    // 获取目标位置的时间戳
         long toTime = list.get(end).getTime();
+    // 遍历列表，交换相邻项的时间戳，实现位置移动
         for (int i = end; reverse ? i < start : i > start; i += step) {
             list.get(i).setTime(list.get(i + step).getTime());
         }
+    // 将起始项的时间设置为目标时间
         list.get(start).setTime(toTime);
 
+    // 在事务中更新所有更改
         dao.updateInTx(list);
     }
 
@@ -842,6 +913,14 @@ public class EhDB {
     public static synchronized boolean exportDB(Context context, File file) {
         final String ehExportName = "eh.export.db";
 
+        // Ensure source database has ARCHIVE_URI column
+        try {
+            sDaoSession.getDatabase().execSQL("ALTER TABLE \"DOWNLOADS\" ADD COLUMN \"ARCHIVE_URI\" TEXT");
+        } catch (Exception e) {
+            // Column might already exist, ignore the error
+            Log.d(TAG, "ARCHIVE_URI column already exists or failed to add", e);
+        }
+
         // Delete old export db
         context.deleteDatabase(ehExportName);
 
@@ -852,7 +931,7 @@ public class EhDB {
             try (SQLiteDatabase db = helper.getWritableDatabase()) {
                 DaoMaster daoMaster = new DaoMaster(db);
                 DaoSession exportSession = daoMaster.newSession();
-                if (!copyDao(sDaoSession.getDownloadsDao(), exportSession.getDownloadsDao()))
+                if (! copyDao(sDaoSession.getDownloadsDao(), exportSession.getDownloadsDao()))
                     return false;
                 if (!copyDao(sDaoSession.getDownloadLabelDao(), exportSession.getDownloadLabelDao()))
                     return false;

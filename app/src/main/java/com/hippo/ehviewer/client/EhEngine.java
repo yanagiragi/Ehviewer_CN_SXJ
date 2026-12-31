@@ -36,6 +36,7 @@ import com.hippo.ehviewer.client.data.GalleryCommentList;
 import com.hippo.ehviewer.client.data.GalleryDetail;
 import com.hippo.ehviewer.client.data.GalleryInfo;
 import com.hippo.ehviewer.client.data.HomeDetail;
+import com.hippo.ehviewer.client.data.TorrentInfo;
 import com.hippo.ehviewer.client.data.userTag.TagPushParam;
 import com.hippo.ehviewer.client.data.userTag.UserTag;
 import com.hippo.ehviewer.client.data.userTag.UserTagList;
@@ -55,6 +56,7 @@ import com.hippo.ehviewer.client.parser.GalleryListParser;
 import com.hippo.ehviewer.client.parser.GalleryPageApiParser;
 import com.hippo.ehviewer.client.parser.GalleryPageParser;
 import com.hippo.ehviewer.client.parser.GalleryTokenApiParser;
+import com.hippo.ehviewer.client.parser.GetEditCommentParser;
 import com.hippo.ehviewer.client.parser.MyTagLitParser;
 import com.hippo.ehviewer.client.parser.ProfileParser;
 import com.hippo.ehviewer.client.parser.RateGalleryParser;
@@ -71,6 +73,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -279,7 +282,7 @@ public class EhEngine {
             headers = response.headers();
             assert response.body() != null;
             body = response.body().string();
-            result = GalleryListParser.parse(body,mode);
+            result = GalleryListParser.parse(body, mode);
         } catch (Throwable e) {
             ExceptionUtils.throwIfFatal(e);
             throwException(call, code, headers, body, e);
@@ -287,6 +290,10 @@ public class EhEngine {
         }
 
         fillGalleryList(task, okHttpClient, result.galleryInfoList, url, true);
+
+        if (code == 200 && url.equals("https://exhentai.org/") && body.isEmpty()) {
+            result.customErrorString = GetText.getString(R.string.error_igneous_wrong);
+        }
 
         return result;
     }
@@ -301,6 +308,29 @@ public class EhEngine {
             requestItems.add(galleryInfoList.get(i));
             if (requestItems.size() == MAX_REQUEST_SIZE || i == size - 1) {
                 doFillGalleryListByApi(task, okHttpClient, requestItems, referer);
+                requestItems.clear();
+            }
+        }
+        return galleryInfoList;
+    }
+
+    /**
+     * 与 {@link #fillGalleryListByApi} 一样每批最多 25 条，但某一批失败只记日志并继续下一批。
+     * 已经补上的画廊信息会保留。供恢复下载使用，避免一次失败丢掉整份本地列表。
+     */
+    public static List<GalleryInfo> fillGalleryListByApiBestEffort(@Nullable EhClient.Task task, OkHttpClient okHttpClient,
+                                                                   List<GalleryInfo> galleryInfoList, String referer) {
+        final int MAX_REQUEST_SIZE = 25;
+        List<GalleryInfo> requestItems = new ArrayList<>(MAX_REQUEST_SIZE);
+        for (int i = 0, size = galleryInfoList.size(); i < size; i++) {
+            requestItems.add(galleryInfoList.get(i));
+            if (requestItems.size() == MAX_REQUEST_SIZE || i == size - 1) {
+                try {
+                    doFillGalleryListByApi(task, okHttpClient, requestItems, referer);
+                } catch (Throwable e) {
+                    ExceptionUtils.throwIfFatal(e);
+                    Log.e(TAG, "gdata batch failed", e);
+                }
                 requestItems.clear();
             }
         }
@@ -495,6 +525,48 @@ public class EhEngine {
             }
 
             return GalleryDetailParser.parseComments(document);
+        } catch (Throwable e) {
+            ExceptionUtils.throwIfFatal(e);
+            throwException(call, code, headers, body, e);
+            throw e;
+        }
+    }
+
+    public static GetEditCommentParser.Result getEditComment(@Nullable EhClient.Task task,
+                                                             OkHttpClient okHttpClient, long apiUid,
+                                                             String apiKey, long gid, String token,
+                                                             long commentId) throws Throwable {
+        final JSONObject json = new JSONObject();
+        json.put("method", "geteditcomment");
+        json.put("apiuid", apiUid);
+        json.put("apikey", apiKey);
+        json.put("gid", gid);
+        json.put("token", token);
+        json.put("comment_id", commentId);
+        final RequestBody requestBody = RequestBody.create(MEDIA_TYPE_JSON, json.toString());
+        String url = EhUrl.getApiUrl();
+        String referer = EhUrl.getGalleryDetailUrl(gid, token);
+        String origin = EhUrl.getOrigin();
+        Log.d(TAG, url);
+        Request request = new EhRequestBuilder(url, referer, origin)
+                .post(requestBody)
+                .build();
+        Call call = okHttpClient.newCall(request);
+
+        if (task != null) {
+            task.setCall(call);
+        }
+
+        String body = null;
+        Headers headers = null;
+        int code = -1;
+        try {
+            Response response = call.execute();
+            code = response.code();
+            headers = response.headers();
+            assert response.body() != null;
+            body = response.body().string();
+            return GetEditCommentParser.parse(body);
         } catch (Throwable e) {
             ExceptionUtils.throwIfFatal(e);
             throwException(call, code, headers, body, e);
@@ -710,7 +782,7 @@ public class EhEngine {
         return result;
     }
 
-    public static Pair<String, String>[] getTorrentList(@Nullable EhClient.Task task, OkHttpClient okHttpClient,
+    public static TorrentInfo[] getTorrentList(@Nullable EhClient.Task task, OkHttpClient okHttpClient,
                                                         String url, long gid, String token) throws Throwable {
         String referer = EhUrl.getGalleryDetailUrl(gid, token);
         Log.d(TAG, url);
@@ -724,7 +796,7 @@ public class EhEngine {
 
         String body = null;
         Headers headers = null;
-        Pair<String, String>[] result;
+        TorrentInfo[] result;
         int code = -1;
         try {
             Response response = call.execute();
@@ -767,7 +839,11 @@ public class EhEngine {
             headers = response.headers();
             assert response.body() != null;
             body = response.body().string();
-            result = TopListParser.parse(body);
+            try {
+                result = TopListParser.parse(body);
+            } catch (LinkageError e) {
+                throw new ParseException("Top list parser runtime error", body, e);
+            }
         } catch (Throwable e) {
             ExceptionUtils.throwIfFatal(e);
             throwException(call, code, headers, body, e);
@@ -1150,6 +1226,15 @@ public class EhEngine {
 
     public static GalleryPageParser.Result getGalleryPage(@Nullable EhClient.Task task,
                                                           OkHttpClient okHttpClient, String url, long gid, String token) throws Throwable {
+        return getGalleryPage(task, okHttpClient, url, gid, token, null);
+    }
+
+    /**
+     * 拉取画廊单页。{@code callSlot} 非空时放入本次请求，供外部取消；已有调用方不用传。
+     */
+    public static GalleryPageParser.Result getGalleryPage(@Nullable EhClient.Task task,
+                                                          OkHttpClient okHttpClient, String url, long gid, String token,
+                                                          @Nullable AtomicReference<Call> callSlot) throws Throwable {
         String referer = EhUrl.getGalleryDetailUrl(gid, token);
         Log.d(TAG, url);
         Request request = new EhRequestBuilder(url, referer).build();
@@ -1159,11 +1244,18 @@ public class EhEngine {
         if (null != task) {
             task.setCall(call);
         }
+        if (callSlot != null) {
+            callSlot.set(call);
+        }
 
         String body = null;
         Headers headers = null;
         int code = -1;
         try {
+            if (call.isCanceled() || Thread.currentThread().isInterrupted()) {
+                call.cancel();
+                throw new IOException("Canceled");
+            }
             Response response = call.execute();
             code = response.code();
             headers = response.headers();
@@ -1174,6 +1266,10 @@ public class EhEngine {
             ExceptionUtils.throwIfFatal(e);
             throwException(call, code, headers, body, e);
             throw e;
+        } finally {
+            if (callSlot != null) {
+                callSlot.compareAndSet(call, null);
+            }
         }
     }
 

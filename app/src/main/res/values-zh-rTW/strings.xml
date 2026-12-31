@@ -19,6 +19,9 @@
 
     <string name="app_name">EhViewer</string>
 
+    <string name="site_e" translatable="false">e-hentai</string>
+    <string name="site_ex" translatable="false">exhentai</string>
+
     <!-- Theme -->
     <string name="theme_light">亮色主題</string>
     <string name="theme_dark">暗色主題</string>
@@ -33,6 +36,7 @@
     <string name="downloads">下載</string>
     <string name="news">新聞</string>
     <string name="settings">設定</string>
+    <string name="stub" translatable="false">Stub</string>
 
     <string name="username">使用者名稱</string>
     <string name="password">密碼</string>
@@ -97,6 +101,11 @@
     <string name="error_please_login_first">請先登陸</string>
     <string name="error_empty_html">頁面內容為空</string>
     <string name="error_cant_get_image">無法獲取圖片</string>
+    <string name="error_igneous_wrong">錯誤的igneous\n檢查帳號權限後重新登入</string>
+    <string name="gallery_gl_fallback_title">OpenGL 渲染器無法使用</string>
+    <string name="gallery_gl_fallback_message">目前裝置暫時無法初始化 EGL，請返回後稍後再試。</string>
+    <string name="gallery_gl_fallback_action_close">返回</string>
+    <string name="gallery_gl_fallback_toast">GL 渲染失敗，已切換到安全占位頁</string>
 
     <string name="kokomade_tip">設定->Eh->圖庫站台->e-hentai</string>
 
@@ -126,6 +135,7 @@
     <!-- Update -->
     <string name="new_version">新版本</string>
     <string name="update">更新</string>
+    <string name="update_dialog_sponsor">賞飯給作者</string>
     <string name="update_fail">检查更新失败</string>
     <string name="update_plain">版本：%1$s\n大小：%2$s\n\n%3$s</string>
     <string name="update_fail_info">点击 是 跳转至Github主页</string>
@@ -186,6 +196,8 @@
     <string name="search_sr">最低評分：</string>
     <string name="search_sp">頁數：</string>
     <string name="search_sp_to">到</string>
+    <!-- A placeholder for other languages -->
+    <string name="search_sp_suffix"/>
     <string name="search_sf">禁用排除項：</string>
     <string name="search_sfl">語言</string>
     <string name="search_sfu">上傳者</string>
@@ -281,6 +293,7 @@
     <string name="rating2">快瞎了</string>
     <string name="rating1">快要窒息了</string>
     <string name="rating0">下去 !</string>
+    <string name="rating_none" translatable="false">(´_ゝ`)</string>
 
     <!-- Gallery Info -->
     <string name="gallery_info">圖庫資訊</string>
@@ -334,6 +347,11 @@
     <string name="gallery_previews">圖庫預覽</string>
     <string name="go_to">跳到</string>
     <string name="tag_filter">篩選標籤</string>
+    <string name="tag_selector_search_hint">搜尋標籤…</string>
+    <string name="tag_selector_selected_count">已選: %d</string>
+    <string name="tag_selector_selected_section_title">已選標籤</string>
+    <string name="tag_selector_empty_selected">尚無已選標籤</string>
+    <string name="tag_selector_other_group">其他</string>
 
     <!-- Download -->
     <string name="scene_download_title">共%s個圖庫 - %s</string>
@@ -366,7 +384,16 @@
     <string name="download_stop_all">全部停止</string>
     <string name="download_reset_reading_progress">重置閱讀進度</string>
     <string name="reset_reading_progress_message">重置所有已下載圖庫的閱讀進度？</string>
+    <string name="reset_reading_progress_processing">正在重置閱讀進度...</string>
+    <string name="reset_reading_progress_done">閱讀進度重置完畢</string>
     <string name="download_service_label">EhViewer 下載服務</string>
+    <string name="archiver_download_service_label">EhViewer 檔案下載</string>
+    <string name="archiver_download_pause">暫停</string>
+    <string name="archiver_download_resume">繼續</string>
+    <string name="archiver_download_paused">已暫停</string>
+    <string name="archiver_download_restart_no_range">伺服器不支援斷點續傳，將重新下載</string>
+    <string name="archiver_download_cancel">取消下載</string>
+    <string name="archiver_download_cancel_confirm">取消後將刪除已下載的檔案，確定嗎？</string>
     <string name="download_speed_text">%s</string>
     <string name="download_speed_text_2">%1$s，剩餘 %2$s</string>
     <string name="remember_download_label">記住下載標籤</string>
@@ -379,6 +406,10 @@
     <string name="sort_by_create_time_desc">依建立時間降序</string>
     <string name="sort_by_rating_asc">依評分升序</string>
     <string name="sort_by_rating_desc">依評分降序</string>
+    <string name="sort_by_name_asc">依名稱升序</string>
+    <string name="sort_by_name_desc">依名稱降序</string>
+    <string name="sort_by_file_size_asc">依檔案大小升序</string>
+    <string name="sort_by_file_size_desc">依檔案大小降序</string>
     <string name="sort_download_list">排序列表</string>
     <string name="download_search_gallery">搜尋圖庫</string>
     <string name="download_search_hint">輸入搜尋關鍵字</string>
@@ -387,6 +418,7 @@
     <string name="download_sort_list">排序</string>
     <string name="download_filter_by_status">照狀態篩選</string>
     <string name="download_status_all">全部</string>
+    <string name="download_status_not_started">未開始</string>
 
     <!-- Download label -->
     <string name="no_download_label">下載標籤將會顯示在這裡</string>
@@ -403,6 +435,8 @@
     <string name="no_history">歷史紀錄將會顯示在這裡</string>
     <string name="clear_all">全部清除</string>
     <string name="clear_all_history">清除所有歷史紀錄？</string>
+    <string name="clear_search_history">清空搜尋紀錄</string>
+    <string name="clear_search_history_confirm">清空所有搜尋紀錄？</string>
 
     <!-- Filter -->
     <string name="filter">遮蔽圖庫</string>
@@ -456,6 +490,10 @@
     <string name="page_menu_share">@string/share</string>
     <string name="page_menu_save">儲存</string>
     <string name="page_menu_save_to">儲存至 …</string>
+    <string name="page_menu_save_origin">儲存原圖</string>
+    <string name="page_menu_save_origin_to">儲存原圖至 …</string>
+    <string name="page_menu_save_origin_loading">正在取得原圖…</string>
+    <string name="page_menu_save_origin_already">目前圖片已是原圖</string>
     <string name="page_menu_add_bookmark">新增書籤</string>
     <string name="gallery_menu_title">選單</string>
     <string name="share_image">分享圖片</string>
@@ -483,6 +521,7 @@
     <string name="settings_eh_theme_light">亮色</string>
     <string name="settings_eh_theme_dark">暗色</string>
     <string name="settings_eh_theme_black">黑色</string>
+    <string name="settings_eh_theme_auto_switch">跟隨系統暗色模式</string>
     <string name="settings_eh_apply_nav_bar_theme_color">導航欄應用主題配色</string>
     <string name="settings_eh_gallery_site">圖庫站台</string>
     <string name="settings_eh_launch_page">啟動頁</string>
@@ -508,7 +547,9 @@
     <string name="settings_eh_excluded_languages_summary">在首頁與搜尋中隱藏指定語言的圖庫</string>
     <string name="settings_eh_show_jpn_title">顯示日文標題</string>
     <string name="settings_eh_show_gallery_comment">顯示圖庫留言</string>
+    <string name="settings_eh_show_gallery_rating">顯示圖庫評分</string>
     <string name="settings_eh_show_eh_event">顯示 EH 事件</string>
+    <string name="settings_eh_show_eh_limits">顯示 EH 限制</string>
     <string name="settings_eh_show_jpn_title_summary">需同時在 EHentai 網站設定中啟用 Japanese Title</string>
     <string name="settings_eh_show_gallery_pages">顯示圖庫頁數</string>
     <string name="settings_eh_show_gallery_pages_summary">在圖庫列表中顯示頁數</string>
@@ -526,6 +567,12 @@
     <string name="settings_read_screen_rotation_portrait">直向</string>
     <string name="settings_read_screen_rotation_landscape">橫向</string>
     <string name="settings_read_screen_rotation_sensor">自動旋轉</string>
+    <string name="settings_read_refresh_rate">畫面更新率</string>
+    <string name="settings_read_refresh_rate_default">系統預設</string>
+    <string name="settings_read_refresh_rate_60">60 Hz</string>
+    <string name="settings_read_refresh_rate_90">90 Hz</string>
+    <string name="settings_read_refresh_rate_120">120 Hz</string>
+    <string name="settings_read_refresh_rate_max">螢幕最高</string>
     <string name="settings_read_reading_direction">閱讀方向</string>
     <string name="settings_read_reading_direction_left_to_right">由左到右</string>
     <string name="settings_read_reading_direction_right_to_Left">由右到左</string>
@@ -550,6 +597,7 @@
     <string name="settings_read_volume_page">使用音量鍵翻頁</string>
     <string name="settings_read_reverse_volume_page">反轉音量鍵翻頁方向</string>
     <string name="settings_read_reading_fullscreen">全螢幕</string>
+    <string name="settings_read_auto_transfer_time">自動切換時間（秒）</string>
     <string name="settings_read_custom_screen_lightness">自訂螢幕亮度</string>
     <string name="settings_read_screen_lightness">螢幕亮度</string>
 
@@ -570,8 +618,12 @@
     <string name="settings_download_image_resolution_auto">自動</string>
     <string name="settings_download_download_origin_image">下載原圖</string>
     <string name="settings_download_download_origin_image_summary">這很危險！勾選這個選項會導致圖片流量配額與GP快速耗用</string>
+    <string name="settings_download_download_list_pagination">分頁列表</string>
+    <string name="settings_download_download_list_pagination_summary">分頁功能僅在列表長度大於 500 時生效</string>
     <string name="settings_download_download_order_by_asc">以升序下載</string>
     <string name="settings_download_download_order_by_asc_summary">當下載全部圖庫時照順序下載</string>
+    <string name="settings_download_sync_while_reading">觀看時同步下載</string>
+    <string name="settings_download_sync_while_reading_summary">在瀏覽未下載圖庫時，自動將瀏覽到的圖片保存到下載目錄</string>
     <string name="settings_download_media_scan">允許其他程式進行媒體掃描</string>
     <string name="settings_download_media_scan_summary_on">請別讓別人看到你的相簿</string>
     <string name="settings_download_media_scan_summary_off">大部分相簿軟體將會忽略顯示下載路徑中的影像</string>
@@ -625,8 +677,11 @@
     <string name="settings_advanced_wifi_client_summary">接收來自Wi-Fi熱點的遷移資料</string>
 
     <string name="settings_about">關於</string>
+    <string name="settings_about_declaration" translatable="false">EhViewer</string>
     <string name="settings_about_declaration_summary">EhViewer 與 E-Hentai.org 無任何聯繫</string>
     <string name="settings_about_author">作者</string>
+    <string name="settings_about_author_summary" translatable="false">SXJ_LonelyDog &lt;xiaojieonly$foxmail.com&gt;</string>
+    <string name="settings_about_telegram" translatable="false">Telegram</string>
     <string name="settings_about_latest_release">最新版本</string>
     <string name="settings_about_website">網站</string>
     <string name="settings_about_source">原始碼</string>
@@ -642,6 +697,8 @@
     <string name="settings_about_donate_guide">支持指南</string>
     <string name="settings_about_donate_open">開啟</string>
     <string name="settings_about_donate_copy">複製</string>
+    <string name="settings_save_image_aliPay">儲存支付寶二維碼</string>
+    <string name="settings_save_image_weChat">儲存微信二維碼</string>
     <string name="settings_about_donate_copied">已複製</string>
     <string name="settings_privacy_enable_analytics">啟用資料統計</string>
     <string name="settings_privacy_about_analytics">關於資料統計</string>
@@ -857,6 +914,14 @@
     <string name="wifi_send_bookmark">遷移書籤</string>
     <string name="wifi_send_favorite">遷移收藏</string>
     <string name="wifi_send_download">遷移下載資料</string>
+    <string name="wifi_send_download_location">遷移下載目錄</string>
+    <string name="wifi_download_dir_empty">未找到可遷移的畫廊資料夾</string>
+    <string name="wifi_download_dir_no_location">本機未設定下載目錄</string>
+    <string name="wifi_download_dir_migrating">正在遷移 %1$s（%2$d/%3$d 個檔案）</string>
+    <string name="wifi_download_dir_manifest_received">%1$s（%2$d/%3$d）：略過 %4$d，待傳 %5$d</string>
+    <string name="wifi_download_dir_file_done">已接收檔案：%s</string>
+    <string name="wifi_download_dir_files_progress">已接收 %d 個檔案</string>
+    <string name="wifi_download_dir_file_failed">檔案校驗失敗，已丟棄</string>
     <string name="wifi_send_done">遷移資料完成</string>
     <string name="wifi_send_start">開始遷移%s</string>
     <string name="wifi_send_stop">停止遷移%s</string>
@@ -886,39 +951,72 @@
     <string name="from_hentai_home">%s 來自 Hentai@Home</string>
     <string name="current_moderation_power">當前願力 %s</string>
     <string name="reset_cost">花費 %s 重置</string>
-    <string name="ip_base_limits">IP基础限制</string>
+    <string name="ip_base_limits">IP 基礎限制</string>
     <string name="limit_unneed_reset">目前無需重置配額，請重新整理後再試試~</string>
-    <string name="settings_eh_list_show_read_progress">Show reading progress</string>
-    <string name="settings_eh_list_show_read_progress_summary">Display reading progress for each gallery in detail list mode</string>
-    <string name="cookie_login_import_in_clipboard">Import from clipboard</string>
-    <string name="no_cookie_in_clipboard">No valid data found from clipboard</string>
-    <string name="gallery_update_dialog_title">Update method</string>
-    <string name="gallery_update_dialog_message"><![CDATA[Overwrite old gallery: Only the downloaded version will be kept, the old version will be deleted.&#xA;Download as new gallery: The downloaded gallery will exist as a new gallery, and both the new gallery and the old gallery will be saved.]]></string>
-    <string name="gallery_update_download_as_new">Download as new</string>
-    <string name="gallery_update_override_old">Overwrite old</string>
-    <string name="loading_db_file">Data Loading …</string>
-    <string name="settings_eh_history_size">Number of historical records</string>
-    <string name="history_info_unlimited">Unlimited</string>
-    <string name="archiver">Archiver</string>
-    <string name="archiver_dialog_current_funds">Current Funds:</string>
-    <string name="archiver_dialog_download_original">Download Original Archive</string>
-    <string name="archiver_dialog_download_resample">Download Resample Archive</string>
-    <string name="archiver_dialog_size">Estimated Size:  %s</string>
-    <string name="dialog_archiver_title">Archiver Downloader</string>
-    <string name="download_receiver_label">EhViewer Download Receiver</string>
-    <string name="decompressed_successfully">Decompressed successfully!</string>
-    <string name="decompression_failed">Decompression failed!</string>
-    <string name="download_label_archiver">Archiver</string>
-    <string name="cookie_in_clipboard_incorrect">Cookie format is incorrect</string>
-    <string name="settings_download_timeout">Download timeout</string>
-    <string name="download_timeout_unlimited">Unlimited</string>
-    <string name="settings_download_timeout_summary">%s(S),Maximum time allowed to download an image.</string>
-    <string name="have_new_version">Click to see new gallery version</string>
-    <string name="archiver_downloading">Arc Downloading %s</string>
-    <string name="order">Order</string>
-    <string name="sort_by_pub_time">Published Time</string>
-    <string name="sort_by_fav_time">Favorited Time</string>
-    <string name="settings_eh_sign_out_restart">Automatically restarting for you, please wait</string>
-    <string name="settings_eh_show_gallery_rating">Show Gallery Stars</string>
+
+    <string name="pagination_count">計數</string>
+    <string name="pagination_page_and_item">r/p</string>
+    <string name="settings_eh_list_show_read_progress">顯示閱讀進度</string>
+    <string name="settings_eh_list_show_read_progress_summary">在詳細列表模式中顯示每個圖庫的閱讀進度</string>
+    <string name="cookie_login_import_in_clipboard">從剪貼簿匯入</string>
+    <string name="no_cookie_in_clipboard">剪貼簿中找不到有效資料</string>
+    <string name="gallery_update_dialog_title">更新方式</string>
+    <string name="gallery_update_dialog_message">覆蓋舊圖庫：僅保留下載的版本，舊版本將被刪除。\n下載為新圖庫：下載的圖庫將作為新圖庫存在，新圖庫和舊圖庫都將被保存。</string>
+    <string name="gallery_update_download_as_new">下載為新圖庫</string>
+    <string name="gallery_update_override_old">覆蓋舊圖庫</string>
+    <string name="loading_db_file">資料載入中…</string>
+    <string name="settings_eh_history_size">歷史記錄數量</string>
+    <string name="history_info_unlimited">無限制</string>
+    <string name="archiver">歸檔器</string>
+    <string name="archiver_dialog_current_funds">當前資金：</string>
+    <string name="archiver_dialog_cost">下載成本：  %s</string>
+    <string name="archiver_dialog_download_original">下載原始歸檔</string>
+    <string name="archiver_dialog_download_resample">下載重採樣歸檔</string>
+    <string name="archiver_dialog_size">預估大小：  %s</string>
+    <string name="dialog_archiver_title">歸檔下載器</string>
+    <string name="download_receiver_label">EhViewer 下載接收器</string>
+    <string name="decompressed_successfully">解壓縮成功！</string>
+    <string name="decompression_failed">解壓縮失敗！</string>
+    <string name="download_label_archiver">歸檔器</string>
+    <string name="cookie_in_clipboard_incorrect">Cookie 格式不正確</string>
+    <string name="settings_download_timeout">下載逾時</string>
+    <string name="download_timeout_unlimited">無限制</string>
+    <string name="settings_download_timeout_summary">%s（秒），允許下載一張圖片的最大時間。</string>
+    <string name="have_new_version">點擊查看新圖庫版本</string>
+    <string name="appwidget_text">範例</string>
+    <string name="add_widget">新增小工具</string>
+    <string name="app_widget_description">這是應用程式小工具的描述</string>
+    <string name="archiver_downloading">歸檔下載中 %s</string>
+    <string name="order">順序</string>
+    <string name="sort_by_pub_time">發布時間</string>
+    <string name="sort_by_fav_time">收藏時間</string>
+    <string name="settings_eh_sign_out_restart">正在為您自動重新啟動，請稍候</string>
+    <string name="import_local_archive">匯入本機歸檔</string>
+    <string name="import_archive_title">選擇歸檔檔案</string>
+    <string name="import_archive_failed">匯入歸檔失敗</string>
+    <string name="archive_permission_lost">歸檔檔案的存取權限已遺失。請重新匯入歸檔檔案。</string>
+    <string name="import_archive_processing">處理歸檔中…</string>
+    <string name="import_archive_invalid_format">不支援的歸檔格式</string>
+    <string name="import_archive_already_imported">歸檔已匯入</string>
+    <string name="import_archive_success">歸檔匯入成功</string>
+    <string name="archive_not_accessible">無法存取歸檔檔案</string>
+    <string name="imported_archive_info_title">本機匯入資訊</string>
+    <string name="imported_archive_info_message">這是從本機儲存空間匯入的項目</string>
+    <string name="imported_archive_category">本機匯入</string>
+    <string name="import_local_album">匯入本機相簿</string>
+    <string name="import_album_title">選擇圖片資料夾</string>
+    <string name="import_album_processing">正在匯入相簿…</string>
+    <string name="import_album_failed">相簿匯入失敗</string>
+    <string name="import_album_no_images">所選資料夾中沒有支援的圖片</string>
+    <string name="import_album_already_imported">相簿已匯入</string>
+    <string name="import_album_success">成功匯入 %d 張圖片</string>
+
+    <!-- S-Pen Actions(Samsung only) -->
+    <string name="spen_previous_page">上一頁</string>
+    <string name="spen_next_page">下一頁</string>
+    <string name="category_all">全部</string>
+
+    <string name="dummy_button">虛擬按鈕</string>
+    <string name="dummy_content">虛擬\n內容</string>
 
 </resources>

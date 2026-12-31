@@ -12,7 +12,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.alibaba.fastjson.JSONObject
-import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.hippo.ehviewer.Analytics
 import com.hippo.ehviewer.R
 import com.hippo.ehviewer.client.EhRequestBuilder
 import com.hippo.ehviewer.updater.AppUpdater
@@ -32,6 +32,8 @@ class UpdateDialog(private val activity: Activity) {
         const val GITHUB_RELEASE_URL = "https://github.com/xiaojieonly/Ehviewer_CN_SXJ/releases"
         const val GITHUB_README_URL =
             "https://github.com/xiaojieonly/Ehviewer_CN_SXJ/blob/BiLi_PC_Gamer/README.md"
+        const val GITHUB_SUPPORT_URL =
+            "https://github.com/xiaojieonly/Ehviewer_CN_SXJ/blob/BiLi_PC_Gamer/feedauthor/support.md"
         const val INSTALL_PERMISSION_CODE = 1002
 
         // TODO more lock for different language
@@ -41,10 +43,16 @@ class UpdateDialog(private val activity: Activity) {
     private var myDownloadId by Delegates.notNull<Long>()
     private var downloadReceiver: DownloadReceiver? = null
 
+    private fun isActivityAlive(): Boolean {
+        return !(activity.isFinishing || activity.isDestroyed)
+    }
 
     fun showCheckFailDialog() {
         try {
             ContextCompat.getMainExecutor(activity).execute {
+                if (!isActivityAlive()) {
+                    return@execute
+                }
                 val alertDialog = AlertDialog.Builder(activity)
                     .setIcon(R.mipmap.ic_launcher)
                     .setTitle(R.string.update_fail)
@@ -56,10 +64,12 @@ class UpdateDialog(private val activity: Activity) {
                         dialog.dismiss()
                     }
                     .create()
-                alertDialog.show()
+                if (isActivityAlive()) {
+                    alertDialog.show()
+                }
             }
         } catch (e: Exception) {
-            FirebaseCrashlytics.getInstance().recordException(e)
+            Analytics.recordException(e)
         }
     }
 
@@ -78,6 +88,9 @@ class UpdateDialog(private val activity: Activity) {
 
             val downloadUrl = updateContent.getString(AppUpdater.FILE_DOWNLOAD_URL)
             ContextCompat.getMainExecutor(activity).execute {
+                if (!isActivityAlive()) {
+                    return@execute
+                }
                 val alertDialog = AlertDialog.Builder(activity).apply {
                     setIcon(R.mipmap.ic_launcher)
                     setTitle(title)
@@ -87,6 +100,7 @@ class UpdateDialog(private val activity: Activity) {
 //                        gotoGithub(dialog, id)
                         downloadApk(dialog, id, downloadUrl, version)
                     }
+                    setNeutralButton(R.string.update_dialog_sponsor, null)
                     if (!mustUpdate) {
                         setNegativeButton(R.string.cancel) { dialog, _ ->
                             dialog.dismiss()
@@ -95,10 +109,18 @@ class UpdateDialog(private val activity: Activity) {
                         setCancelable(false)
                     }
                 }.create()
-                alertDialog.show()
+                if (isActivityAlive()) {
+                    alertDialog.setOnShowListener {
+                        alertDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                            val intent = Intent(Intent.ACTION_VIEW, GITHUB_SUPPORT_URL.toUri())
+                            activity.startActivity(intent)
+                        }
+                    }
+                    alertDialog.show()
+                }
             }
         } catch (e: Exception) {
-            FirebaseCrashlytics.getInstance().recordException(e)
+            Analytics.recordException(e)
         }
     }
 
@@ -235,7 +257,7 @@ class UpdateDialog(private val activity: Activity) {
             }
         } catch (t: Throwable) {
             ExceptionUtils.throwIfFatal(t)
-            FirebaseCrashlytics.getInstance().recordException(t)
+            Analytics.recordException(t)
             return false
         }
     }

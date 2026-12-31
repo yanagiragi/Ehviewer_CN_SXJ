@@ -23,6 +23,7 @@ import static com.hippo.ehviewer.AppConfig.getDefaultExternalDownloadDir;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.drawable.Animatable;
 import android.graphics.drawable.AnimatedImageDrawable;
@@ -56,9 +57,10 @@ import com.hippo.ehviewer.client.EhRequest;
 import com.hippo.ehviewer.client.EhUrl;
 import com.hippo.ehviewer.client.data.GalleryDetail;
 import com.hippo.ehviewer.dao.DownloadInfo;
-import com.hippo.ehviewer.ui.scene.download.DownloadsScene;
 import com.hippo.io.FileInputStreamPipe;
 import com.hippo.lib.image.Image;
+//import com.hippo.lib.image.ImageBitmap;
+//import com.hippo.lib.image.ImageDrawable;
 import com.hippo.lib.yorozuya.IntIdGenerator;
 import com.hippo.streampipe.InputStreamPipe;
 import com.hippo.util.DrawableManager;
@@ -88,7 +90,10 @@ public class LoadImageView extends FixedAspectImageView implements Unikery<Image
     private Conaco<Image> mConaco;
     private String mKey;
     private String mUrl;
+    @Nullable
+    private DataContainer mDataContainer;
     private boolean mUseNetwork;
+    private boolean mHardware;
     private int mOffsetX = Integer.MIN_VALUE;
     private int mOffsetY = Integer.MIN_VALUE;
     private int mClipWidth = Integer.MIN_VALUE;
@@ -146,7 +151,7 @@ public class LoadImageView extends FixedAspectImageView implements Unikery<Image
             if (mFailed) {
                 onFailure();
             } else if (mTaskId == Unikery.INVALID_ID) /* if (!mConaco.isLoading(mTaskId)) TODO Update Conaco */ {
-                load(mKey, mUrl, mUseNetwork);
+                load(mKey, mUrl, mDataContainer, mUseNetwork, mHardware);
             }
         }
     }
@@ -233,8 +238,79 @@ public class LoadImageView extends FixedAspectImageView implements Unikery<Image
         mClipHeight = Integer.MIN_VALUE;
     }
 
+    /**
+     * 从雪碧图里切出一格，交给 ImageView 的是小图，避免整张宽图超过纹理上限后画不出来。
+     * 裁切区域正好盖住整张图时（旧的单张缩略图）直接返回原图。
+     */
+    @Nullable
+    private static Drawable clipToTile(@NonNull Drawable drawable, int offsetX, int offsetY,
+            int clipWidth, int clipHeight) {
+        Bitmap src = null;
+        boolean recycleSrc = false;
+        if (drawable instanceof BitmapDrawable) {
+            src = ((BitmapDrawable) drawable).getBitmap();
+        } else {
+            int intrinsicWidth = drawable.getIntrinsicWidth();
+            int intrinsicHeight = drawable.getIntrinsicHeight();
+            if (intrinsicWidth > 0 && intrinsicHeight > 0) {
+                src = Bitmap.createBitmap(intrinsicWidth, intrinsicHeight, Bitmap.Config.ARGB_8888);
+                Canvas canvas = new Canvas(src);
+                drawable.setBounds(0, 0, intrinsicWidth, intrinsicHeight);
+                drawable.draw(canvas);
+                recycleSrc = true;
+            }
+        }
+        if (src == null || src.isRecycled()) {
+            return null;
+        }
+
+        int left = Math.max(0, offsetX);
+        int top = Math.max(0, offsetY);
+        if (left >= src.getWidth() || top >= src.getHeight()) {
+            if (recycleSrc) {
+                src.recycle();
+            }
+            return null;
+        }
+
+        int width = clipWidth > 0 ? clipWidth : src.getWidth() - left;
+        int height = clipHeight > 0 ? clipHeight : src.getHeight() - top;
+        width = Math.min(width, src.getWidth() - left);
+        height = Math.min(height, src.getHeight() - top);
+        if (width <= 0 || height <= 0) {
+            if (recycleSrc) {
+                src.recycle();
+            }
+            return null;
+        }
+
+        // 旧缩略图本身就是这一格，不必再拷一份。
+        if (left == 0 && top == 0 && width == src.getWidth() && height == src.getHeight()) {
+            if (recycleSrc) {
+                src.recycle();
+            }
+            return drawable;
+        }
+
+        try {
+            Bitmap tile = Bitmap.createBitmap(src, left, top, width, height);
+            return new BitmapDrawable(null, tile);
+        } catch (Exception e) {
+            Log.d(TAG, "Failed to crop preview tile", e);
+            return null;
+        } finally {
+            if (recycleSrc) {
+                src.recycle();
+            }
+        }
+    }
+
     public void load(String key, String url) {
         load(key, url, true);
+    }
+
+    public void load(String key, String url, String referer) {
+        load(key, url, null, true, false, referer);
     }
 
     public void load(String key, String url, boolean useNetwork, DownloadInfo downloadInfo) {
@@ -249,6 +325,15 @@ public class LoadImageView extends FixedAspectImageView implements Unikery<Image
     }
 
     public void load(String key, String url, DataContainer dataContainer, boolean useNetwork) {
+        load(key, url, dataContainer, useNetwork, false);
+    }
+
+    public void load(String key, String url, DataContainer dataContainer, boolean useNetwork,boolean hardware) {
+        load(key, url, dataContainer, useNetwork, hardware, null);
+    }
+
+    public void load(String key, String url, DataContainer dataContainer, boolean useNetwork,
+            boolean hardware, String referer) {
         if (url == null || key == null) {
             return;
         }
@@ -259,7 +344,9 @@ public class LoadImageView extends FixedAspectImageView implements Unikery<Image
 
         mKey = key;
         mUrl = url;
+        mDataContainer = dataContainer;
         mUseNetwork = useNetwork;
+        mHardware = hardware;
 
         if (!mUseNetwork) {
             Log.i(TAG, "Detect mUseNetwork = false, load thumbnail using local disk path: " + mUrl);
@@ -288,7 +375,9 @@ public class LoadImageView extends FixedAspectImageView implements Unikery<Image
                 .setUnikery(this)
                 .setKey(key)
                 .setUrl(url)
-                .setUseNetwork(useNetwork);
+                .setReferer(referer)
+                .setUseNetwork(useNetwork)
+                .setHardware(hardware);
         if (dataContainer!=null){
             builder.setDataContainer(dataContainer);
         }
@@ -314,6 +403,7 @@ public class LoadImageView extends FixedAspectImageView implements Unikery<Image
         mConaco.cancel(this);
         mKey = null;
         mUrl = null;
+        mDataContainer = null;
         clearDrawable();
     }
 
@@ -341,19 +431,25 @@ public class LoadImageView extends FixedAspectImageView implements Unikery<Image
     public boolean onGetValue(@NonNull Image value, int source) {
         Drawable drawable;
         try {
-            drawable = value.getDrawable();
+            Drawable.ConstantState state = value.getDrawable().getConstantState();
+            if (state!=null){
+                drawable = state.newDrawable();
+            }else {
+                drawable = value.getDrawable();
+            }
         } catch (Exception e) {
             // The image might be recycled because it is removed from memory cache.
             Log.d(TAG, "The image is recycled", e);
             return false;
         }
 
+        // 无裁剪（大图预览 resetClip）时直接显示整图；有偏移才按雪碧图切格。
         if (Integer.MIN_VALUE != mOffsetX) {
-            Drawable.ConstantState state = value.getDrawable().getConstantState();
-            if (state != null) {
-                drawable = state.newDrawable();
+            Drawable clipped = clipToTile(drawable, mOffsetX, mOffsetY, mClipWidth, mClipHeight);
+            if (clipped == null) {
+                return false;
             }
-            drawable = new PreciselyClipDrawable(drawable, mOffsetX, mOffsetY, mClipWidth, mClipHeight);
+            drawable = clipped;
         }
 
         onPreSetImageDrawable(drawable, true);

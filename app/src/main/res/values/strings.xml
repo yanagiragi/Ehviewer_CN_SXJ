@@ -43,6 +43,20 @@
 
     <string name="no_blicklist">这里是黑名单</string>
 
+    <string name="settings_download_clean_invalid_download_confirm">确定清空无效的下载项？</string>
+    <string name="settings_download_cleaning">正在清理下载项</string>
+    <string name="settings_download_clean_invalid_done">完成清理 %d 个下载项</string>
+    <string name="settings_download_clean_invalid_no_invalid">没有需要清空的下载项</string>
+    <string name="settings_download_restore_download_items_get_gallery_info">恢复在画廊中的下载项</string>
+    <string name="settings_download_export_no_items">没有导出项目</string>
+    <string name="settings_download_export_failed">导出下载项失败</string>
+    <string name="settings_download_export_succeed">成功导出下载项到 %s</string>
+    <string name="settings_download_import_items">导入下载项</string>
+    <string name="settings_download_import_no_items">没有导入项目</string>
+    <string name="settings_download_import_failed">导入下载项失败</string>
+    <string name="settings_download_import_succeed">成功导入 %d 个下载项</string>
+    <string name="settings_eh_system_theme">系统主题</string>
+
 
     <string name="app_name">EhViewer</string>
 
@@ -65,6 +79,7 @@
     <string name="cosplay" translatable="false">COSPLAY</string>
     <string name="asian_porn" translatable="false">ASIAN PORN</string>
     <string name="misc" translatable="false">MISC</string>
+    <string name="unknown" translatable="false">UNKNOWN</string>
 
     <string name="homepage">Homepage</string>
     <string name="subscription">Subscription</string>
@@ -90,6 +105,8 @@
     <string name="register">Register</string>
     <string name="sign_in_via_webview">Sign in via WebView</string>
     <string name="sign_in_via_cookies">Sign in via cookies</string>
+    <string name="webview_unavailable_title">System WebView unavailable</string>
+    <string name="webview_unavailable_message">The system Android System WebView failed to load (it may be broken or mismatched). Try updating \"Android System WebView\" in the app store, switch the WebView implementation in Developer options, or sign in via cookies.</string>
     <string name="display_name_dialog_title">Enter Display Name</string>
     <string name="display_name">Display name</string>
     <string name="display_name_is_empty">Display name is empty</string>
@@ -169,6 +186,11 @@
     <string name="error_please_login_first">Please login first</string>
     <string name="error_empty_html">Empty page</string>
     <string name="error_cant_get_image">Can\'t get image</string>
+    <string name="error_igneous_wrong">Wrong igneous\nmake sure you have permission and re-login</string>
+    <string name="gallery_gl_fallback_title">OpenGL renderer unavailable</string>
+    <string name="gallery_gl_fallback_message">This device cannot initialize EGL right now. Please return and try again later.</string>
+    <string name="gallery_gl_fallback_action_close">Back</string>
+    <string name="gallery_gl_fallback_toast">GL rendering failed, switched to safe fallback page</string>
 
     <string name="kokomade_tip">Settings->Eh->Gallery Site->e-hentai</string>
 
@@ -182,6 +204,9 @@
     <string name="press_twice_exit">Press twice to exit</string>
     <string name="content_layout_restore_tip">Tap to retry</string>
     <string name="write_rationale">EhViewer will request WRITE_EXTERNAL_STORAGE permission for downloading gallery. Do you want to grant the permission?</string>
+    <string name="public_storage_permission_message">Grant file management permission to keep reading downloads saved in the public EhViewer folder. If you skip this, new downloads are saved in the app\'s private folder.</string>
+    <string name="public_storage_permission_grant">Grant</string>
+    <string name="public_storage_permission_later">Not now</string>
     <string name="you_rejected_me">It hurts</string>
     <string name="analytics_explain">Would you mind if the developer collected your device information and your usage? It will help the developer a lot.&lt;br&gt;&lt;br&gt;Data analysis service is provided by Google Analytics for Firebase. Its privacy policy can be found at &lt;a href=&quot;https://www.google.com/policies/privacy/&quot;&gt;https://www.google.com/policies/privacy/&lt;/a&gt;.&lt;br&gt;&lt;br&gt;If you agree to join data analysis, your device information and your usage will be collected, including but not limited to Android API version, equipment model, language residence, the application version, conversion time, function times. The developer promise that these information will NOT be collected, including phone number, e-mail address, IMEI.&lt;br&gt;&lt;br&gt;Your information will not be collected until you agree to join data analysis.&lt;br&gt;&lt;br&gt;The collected information will be analyzed by Google Analytics for Firebase. The analysis report can only be viewed by the developer of this application.</string>
     <string name="get_it">Got it</string>
@@ -198,6 +223,7 @@
     <!-- Update -->
     <string name="new_version">New version</string>
     <string name="update">Update</string>
+    <string name="update_dialog_sponsor">Treat the author</string>
     <string name="update_fail">Check for updates failed</string>
     <string name="update_to">Update to</string>
     <string name="no_updates_available">Already the latest version</string>
@@ -413,9 +439,15 @@
     <string name="gallery_previews">Gallery Previews</string>
     <string name="go_to">Go to</string>
     <string name="tag_filter">Filter tag</string>
+    <string name="tag_selector_search_hint">Search tags…</string>
+    <string name="tag_selector_selected_count">Selected: %d</string>
+    <string name="tag_selector_selected_section_title">Selected tags</string>
+    <string name="tag_selector_empty_selected">No tags selected</string>
+    <string name="tag_selector_other_group">Other</string>
 
     <!-- Download -->
     <string name="scene_download_title">%s Galleries - %s</string>
+    <string name="scene_download_title_new">%s(%s)</string>
     <string name="no_download_info">Download items will be shown here</string>
     <string name="download_state_none">Idle</string>
     <string name="download_state_wait">Waiting</string>
@@ -444,6 +476,7 @@
     <string name="external_download_labels">Labels</string>
     <string name="download_sort_list">Sort</string>
     <string name="download_filter_by_status">Filter by status</string>
+    <string name="download_filter_by_kind">Filter by kind</string>
     <string name="download_status_all">All</string>
     <string name="download_status_not_started">Not </string>
     <string name="default_sort">Default</string>
@@ -453,6 +486,10 @@
     <string name="sort_by_create_time_desc">By Create Time Desc</string>
     <string name="sort_by_rating_asc">By Rating Asc</string>
     <string name="sort_by_rating_desc">By Rating Desc</string>
+    <string name="sort_by_name_asc">By Name Asc</string>
+    <string name="sort_by_name_desc">By Name Desc</string>
+    <string name="sort_by_file_size_asc">By File Size Asc</string>
+    <string name="sort_by_file_size_desc">By File Size Desc</string>
     <string name="sort_download_list">Sort List</string>
     <string name="download_start_all">Start all</string>
     <string name="download_stop_all">Stop all</string>
@@ -460,7 +497,16 @@
     <string name="download_search_gallery">Search gallery</string>
     <string name="download_search_hint">Input search key</string>
     <string name="reset_reading_progress_message">Reset the reading progress of all downloaded galleries?</string>
+    <string name="reset_reading_progress_processing">Resetting reading progress...</string>
+    <string name="reset_reading_progress_done">Reading progress reset</string>
     <string name="download_service_label">EhViewer Download Service</string>
+    <string name="archiver_download_service_label">EhViewer Archive Download</string>
+    <string name="archiver_download_pause">Pause</string>
+    <string name="archiver_download_resume">Resume</string>
+    <string name="archiver_download_paused">Paused</string>
+    <string name="archiver_download_restart_no_range">Server does not support resume; restarting download</string>
+    <string name="archiver_download_cancel">Cancel download</string>
+    <string name="archiver_download_cancel_confirm">Canceling will delete the partially downloaded archive. Continue?</string>
     <string name="download_speed_text">%s</string>
     <string name="download_speed_text_2">%1$s, %2$s left</string>
     <string name="remember_download_label">Remember download label</string>
@@ -486,6 +532,8 @@
     <string name="no_history">Viewed galleries will be shown here</string>
     <string name="clear_all">Clear all</string>
     <string name="clear_all_history">Clear all history?</string>
+    <string name="clear_search_history">Clear search history</string>
+    <string name="clear_search_history_confirm">Clear all search history?</string>
 
     <!-- Filter -->
     <string name="filter">Block gallery</string>
@@ -539,6 +587,10 @@
     <string name="page_menu_share">@string/share</string>
     <string name="page_menu_save">Save</string>
     <string name="page_menu_save_to">Save to …</string>
+    <string name="page_menu_save_origin">Save original</string>
+    <string name="page_menu_save_origin_to">Save original to …</string>
+    <string name="page_menu_save_origin_loading">Fetching original image…</string>
+    <string name="page_menu_save_origin_already">This image is already original</string>
     <string name="page_menu_add_bookmark">Add a bookmark</string>
     <string name="gallery_menu_title">Menu</string>
     <string name="share_image">Share image</string>
@@ -552,8 +604,8 @@
     <string name="settings_eh_sign_out_tip">You have signed out. Restart the application to sign in again</string>
     <string name="settings_eh_identity_cookies">Identity cookies</string>
     <string name="settings_eh_identity_cookies_summary">Cookies can be used to sign in</string>
-<!--    <string name="settings_eh_lock_cookies_igneous">Lock the Cookie igneous field</string>-->
-<!--    <string name="settings_eh_lock_cookies_igneous_summary">It is not recommended to enable it except in special circumstances.</string>-->
+    <!--    <string name="settings_eh_lock_cookies_igneous">Lock the Cookie igneous field</string>-->
+    <!--    <string name="settings_eh_lock_cookies_igneous_summary">It is not recommended to enable it except in special circumstances.</string>-->
     <string name="settings_eh_identity_cookies_signed">Identity cookies can be used to sign in to this account.&lt;br&gt;&lt;b&gt;KEEP IT SAFE&lt;/b&gt;&lt;br&gt;&lt;br&gt;%s</string>
     <string name="settings_eh_identity_cookies_tourist">Not signed in.</string>
     <string name="settings_eh_identity_cookies_copy">Copy</string>
@@ -605,11 +657,20 @@
     <string name="settings_eh_cellular_network_warning">Cellular network warning</string>
 
     <string name="settings_read">Read</string>
+    <string name="settings_read_picture_decoding_method">Picture decoding method</string>
+    <string name="settings_read_picture_decoding_method_origin">System Decoding</string>
+    <string name="settings_read_picture_decoding_method_native">Open source C++ decoding library</string>
     <string name="settings_read_screen_rotation">Screen orientation</string>
     <string name="settings_read_screen_rotation_default">Default</string>
     <string name="settings_read_screen_rotation_portrait">Portrait</string>
     <string name="settings_read_screen_rotation_landscape">Landscape</string>
     <string name="settings_read_screen_rotation_sensor">Auto rotate</string>
+    <string name="settings_read_refresh_rate">Refresh rate</string>
+    <string name="settings_read_refresh_rate_default">Default</string>
+    <string name="settings_read_refresh_rate_60">60 Hz</string>
+    <string name="settings_read_refresh_rate_90">90 Hz</string>
+    <string name="settings_read_refresh_rate_120">120 Hz</string>
+    <string name="settings_read_refresh_rate_max">Display maximum</string>
     <string name="settings_read_reading_direction">Reading direction</string>
     <string name="settings_read_reading_direction_left_to_right">Left to right</string>
     <string name="settings_read_reading_direction_right_to_Left">Right to left</string>
@@ -662,6 +723,8 @@
     <string name="settings_download_download_origin_image_summary">It is dangerous! You may get 509 error</string>
     <string name="settings_download_download_order_by_asc">Download order by asc</string>
     <string name="settings_download_download_order_by_asc_summary">Download in sequence when downloading all galleries</string>
+    <string name="settings_download_sync_while_reading">Sync download while reading</string>
+    <string name="settings_download_sync_while_reading_summary">When browsing an undownloaded gallery, automatically save viewed images to the download directory</string>
     <string name="settings_download_restore_download_items">Restore download items</string>
     <string name="settings_download_restore_download_items_summary">Restore all download items in download location</string>
     <string name="settings_download_restoring">Restoring</string>
@@ -672,6 +735,8 @@
     <string name="settings_download_clean_redundancy_summary">Remove gallery images which are not in download list but in download location</string>
     <string name="settings_download_clean_redundancy_no_redundancy">No redundancy</string>
     <string name="settings_download_clean_redundancy_done">Redundancy cleaning completed, clean-up %d items totally</string>
+    <string name="settings_download_clean_invalid_download_summary">Remove download items which are invalid</string>
+    <string name="settings_download_clean_invalid_download">Clean invaild download</string>
 
     <string name="settings_external_download">External Download</string>
     <string name="settings_external_download_download_location">External Download location</string>
@@ -951,6 +1016,14 @@
     <string name="wifi_send_bookmark">Migrate bookmarks</string>
     <string name="wifi_send_favorite">Migrate favorite</string>
     <string name="wifi_send_download">Migrate download data</string>
+    <string name="wifi_send_download_location">Migrate download directory</string>
+    <string name="wifi_download_dir_empty">No downloadable gallery folders found</string>
+    <string name="wifi_download_dir_no_location">Download directory is not set on this device</string>
+    <string name="wifi_download_dir_migrating">Migrating %1$s (%2$d/%3$d files)</string>
+    <string name="wifi_download_dir_manifest_received">%1$s (%2$d/%3$d): skip %4$d, transfer %5$d</string>
+    <string name="wifi_download_dir_file_done">File received: %s</string>
+    <string name="wifi_download_dir_files_progress">Received %d files</string>
+    <string name="wifi_download_dir_file_failed">File checksum failed, discarded</string>
     <string name="wifi_send_done">Migrate data done</string>
     <string name="wifi_send_start">Start Migrate%s</string>
     <string name="wifi_send_stop">Stop Migrate%s</string>
@@ -1011,7 +1084,8 @@
     <string name="cookie_in_clipboard_incorrect">Cookie format is incorrect</string>
     <string name="settings_download_timeout">Download timeout</string>
     <string name="download_timeout_unlimited">Unlimited</string>
-    <string name="settings_download_timeout_summary">%s(S),Maximum time allowed to download an image.</string>
+    <string name="settings_download_timeout_summary">Abort the current image after %s s with no new data.</string>
+    <string name="settings_download_timeout_summary_default">Abort the current image after the default 10 s with no new data.</string>
     <string name="have_new_version">Click to see new gallery version</string>
     <string name="appwidget_text">EXAMPLE</string>
     <string name="add_widget">Add widget</string>
@@ -1022,6 +1096,32 @@
     <string name="sort_by_fav_time">Favorited Time</string>
     <string name="refresh_external_downloads">Refresh External Downloads</string>
     <string name="settings_eh_sign_out_restart">Automatically restarting for you, please wait</string>
+    <string name="settings_eh_theme_auto_switch">Follow system dark mode</string>
 
+    <!-- S-Pen Actions(Samsung only) -->
+    <string name="spen_previous_page">Previous page</string>
+    <string name="spen_next_page">Next page</string>
+    <string name="category_all">All</string>
 
+    <string name="import_local_archive">Import local archive</string>
+    <string name="import_archive_title">Select archive file</string>
+    <string name="import_archive_failed">Failed to import archive</string>
+    <string name="archive_permission_lost">Permission to access archive has been lost. Please re-import the archive file.</string>
+    <string name="import_archive_processing">Processing archive…</string>
+    <string name="import_archive_invalid_format">Unsupported archive format</string>
+    <string name="import_archive_already_imported">Archive already imported</string>
+    <string name="import_archive_success">Archive imported successfully</string>
+    <string name="archive_not_accessible">Archive file is not accessible</string>
+    <string name="imported_archive_info_title">Local Import Info</string>
+    <string name="imported_archive_info_message">This is an item imported from local storage</string>
+    <string name="imported_archive_category">Local Import</string>
+    <string name="import_local_album">Import local album</string>
+    <string name="import_album_title">Select image folder</string>
+    <string name="import_album_processing">Importing album…</string>
+    <string name="import_album_failed">Failed to import album</string>
+    <string name="import_album_no_images">No supported images in the selected folder</string>
+    <string name="import_album_already_imported">Album already imported</string>
+    <string name="import_album_success">Imported %d images successfully</string>
+    <!-- TagSelectActivity -->
+    <string name="tag_search_entrance">Tag Selector</string>
 </resources>

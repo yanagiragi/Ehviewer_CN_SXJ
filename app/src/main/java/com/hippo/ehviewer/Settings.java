@@ -38,6 +38,7 @@ import com.hippo.ehviewer.client.data.GalleryInfo;
 import com.hippo.ehviewer.ui.CommonOperations;
 import com.hippo.ehviewer.ui.scene.gallery.list.GalleryListScene;
 import com.hippo.lib.glgallery.GalleryView;
+import com.hippo.ehviewer.util.ReadingRefreshRate;
 import com.hippo.unifile.UniFile;
 import com.hippo.util.ExceptionUtils;
 import com.hippo.lib.yorozuya.AssertUtils;
@@ -48,6 +49,7 @@ import com.hippo.lib.yorozuya.NumberUtils;
 import java.io.File;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Map;
 
 public class Settings {
 
@@ -64,6 +66,10 @@ public class Settings {
         sSettingsPre = PreferenceManager.getDefaultSharedPreferences(sContext);
         sArchiverPre = context.getSharedPreferences("archiver_cache",Context.MODE_PRIVATE);
         sEhConfig = loadEhConfig();
+        if (getDarkModeStatus(context) && isThemeAutoSwitchAvailable()) {
+            putTheme(THEME_DARK);
+        }
+
         fixDefaultValue();
     }
 
@@ -93,32 +99,126 @@ public class Settings {
         return ehConfig;
     }
 
-    public static GalleryInfo getArchiverDownload(long downloadId){
-        String s = sArchiverPre.getString(String.valueOf(downloadId),"");
+    /** 按应用内 taskId 读取归档任务对应的画廊信息。 */
+    public static GalleryInfo getArchiverDownload(long taskId){
+        String s = sArchiverPre.getString(String.valueOf(taskId),"");
         if (s.isEmpty()){
             return null;
         }
         return GalleryInfo.galleryInfoFromJson(JSONObject.parseObject(s));
     }
 
-    public static void putArchiverDownload(long downloadId,GalleryInfo info){
-        sArchiverPre.edit().putString(String.valueOf(downloadId),info.toJson().toJSONString()).apply();
+    public static void putArchiverDownload(long taskId,GalleryInfo info){
+        sArchiverPre.edit().putString(String.valueOf(taskId),info.toJson().toJSONString()).apply();
     }
 
-    public static boolean deleteArchiverDownload(long downloadId){
-        return sArchiverPre.edit().remove(String.valueOf(downloadId)).commit();
+    public static boolean deleteArchiverDownload(long taskId){
+        return sArchiverPre.edit().remove(String.valueOf(taskId)).commit();
     }
 
     public static long getArchiverDownloadId(long gid){
         return sArchiverPre.getLong(gid+"DId",-1L);
     }
 
-    public static void putArchiverDownloadId(long gid,long downloadId){
-        sArchiverPre.edit().putLong(gid+"DId",downloadId).apply();
+    public static void putArchiverDownloadId(long gid,long taskId){
+        sArchiverPre.edit().putLong(gid+"DId",taskId).apply();
     }
 
     public static boolean deleteArchiverDownloadId(long gid){
         return sArchiverPre.edit().remove(gid+"DId").commit();
+    }
+
+    public static String getArchiverDownloadUrl(long taskId) {
+        return sArchiverPre.getString(taskId + "Url", "");
+    }
+
+    public static void putArchiverDownloadUrl(long taskId, String url) {
+        sArchiverPre.edit().putString(taskId + "Url", url).apply();
+    }
+
+    public static boolean deleteArchiverDownloadUrl(long taskId) {
+        return sArchiverPre.edit().remove(taskId + "Url").commit();
+    }
+
+    public static boolean getArchiverDownloadPaused(long taskId) {
+        return sArchiverPre.getBoolean(taskId + "Paused", false);
+    }
+
+    public static void putArchiverDownloadPaused(long taskId, boolean paused) {
+        sArchiverPre.edit().putBoolean(taskId + "Paused", paused).apply();
+    }
+
+    public static boolean deleteArchiverDownloadPaused(long taskId) {
+        return sArchiverPre.edit().remove(taskId + "Paused").commit();
+    }
+
+    public static long getArchiverDownloadTotal(long taskId) {
+        return sArchiverPre.getLong(taskId + "Total", -1L);
+    }
+
+    public static void putArchiverDownloadTotal(long taskId, long total) {
+        sArchiverPre.edit().putLong(taskId + "Total", total).apply();
+    }
+
+    public static boolean deleteArchiverDownloadTotal(long taskId) {
+        return sArchiverPre.edit().remove(taskId + "Total").commit();
+    }
+
+    /**
+     * 读取档案任务目标下载分组。
+     * 键不存在时返回 {@code null}（旧任务）；空串表示默认组；非空为分组名。
+     */
+    @Nullable
+    public static String getArchiverDownloadLabel(long taskId) {
+        String key = taskId + "Label";
+        if (!sArchiverPre.contains(key)) {
+            return null;
+        }
+        return sArchiverPre.getString(key, "");
+    }
+
+    /**
+     * 写入档案任务目标下载分组。{@code null} 与空串均表示默认组。
+     */
+    public static void putArchiverDownloadLabel(long taskId, @Nullable String label) {
+        sArchiverPre.edit().putString(taskId + "Label", label == null ? "" : label).apply();
+    }
+
+    public static boolean deleteArchiverDownloadLabel(long taskId) {
+        return sArchiverPre.edit().remove(taskId + "Label").commit();
+    }
+
+    /** 是否存在尚未导入完成的归档下载任务。 */
+    public static boolean hasPendingArchiverDownloads() {
+        if (sArchiverPre == null) {
+            return false;
+        }
+        for (String key : sArchiverPre.getAll().keySet()) {
+            if (key.endsWith("DId")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 所有进行中的归档 taskId（来自 gid+DId 键）。 */
+    @NonNull
+    public static long[] getPendingArchiverDownloadIds() {
+        if (sArchiverPre == null) {
+            return new long[0];
+        }
+        java.util.ArrayList<Long> ids = new java.util.ArrayList<>();
+        for (Map.Entry<String, ?> entry : sArchiverPre.getAll().entrySet()) {
+            String key = entry.getKey();
+            if (key.endsWith("DId") && entry.getValue() instanceof Long) {
+                ids.add((Long) entry.getValue());
+            }
+        }
+        long[] result = new long[ids.size()];
+        for (int i = 0; i < ids.size(); i++) {
+            result[i] = ids.get(i);
+        }
+        return result;
     }
 
     public static boolean getBoolean(String key, boolean defValue) {
@@ -326,8 +426,14 @@ public class Settings {
         return mode == Configuration.UI_MODE_NIGHT_YES;
     }
 
+    public static final String KEY_THEME_AUTO_SWITCH = "theme_auto_switch";
+
+    public static boolean isThemeAutoSwitchAvailable() {
+        return getBoolean(KEY_THEME_AUTO_SWITCH, false);
+    }
+
     public static final String KEY_APPLY_NAV_BAR_THEME_COLOR = "apply_nav_bar_theme_color";
-    private static final boolean DEFAULT_APPLY_NAV_BAR_THEME_COLOR = true;
+    private static final boolean DEFAULT_APPLY_NAV_BAR_THEME_COLOR = false;
 
     public static boolean getApplyNavBarThemeColor() {
         return getBoolean(KEY_APPLY_NAV_BAR_THEME_COLOR, DEFAULT_APPLY_NAV_BAR_THEME_COLOR);
@@ -504,6 +610,18 @@ public class Settings {
         putIntToStr(KEY_SCREEN_ROTATION, value);
     }
 
+    public static final String KEY_READING_REFRESH_RATE = "reading_refresh_rate";
+    private static final int DEFAULT_READING_REFRESH_RATE = 0;
+
+    public static int getReadingRefreshRateHz() {
+        return ReadingRefreshRate.sanitize(
+                getIntFromStr(KEY_READING_REFRESH_RATE, DEFAULT_READING_REFRESH_RATE));
+    }
+
+    public static void putReadingRefreshRateHz(int value) {
+        putIntToStr(KEY_READING_REFRESH_RATE, ReadingRefreshRate.sanitize(value));
+    }
+
     private static final String KEY_READING_DIRECTION = "reading_direction";
     private static final int DEFAULT_READING_DIRECTION = GalleryView.LAYOUT_RIGHT_TO_LEFT;
 
@@ -678,28 +796,104 @@ public class Settings {
     /********************
      ****** Download
      ********************/
+    public static final String KEY_DECLINED_PUBLIC_STORAGE = "declined_public_storage";
+
+    /**
+     * 用户是否在启动询问中点过「暂不」。只由否定按钮写入，有公共存储权限时不参与目录选择。
+     */
+    public static boolean hasDeclinedPublicStoragePermission() {
+        return getBoolean(KEY_DECLINED_PUBLIC_STORAGE, false);
+    }
+
+    /**
+     * 记录用户在启动询问中点了「暂不」，之后的冷启动不再弹出授权说明。
+     */
+    public static void putDeclinedPublicStoragePermission(boolean value) {
+        putBoolean(KEY_DECLINED_PUBLIC_STORAGE, value);
+    }
+
     public static final String KEY_DOWNLOAD_SAVE_SCHEME = "image_scheme";
     public static final String KEY_DOWNLOAD_SAVE_AUTHORITY = "image_authority";
     public static final String KEY_DOWNLOAD_SAVE_PATH = "image_path";
     public static final String KEY_DOWNLOAD_SAVE_QUERY = "image_query";
     public static final String KEY_DOWNLOAD_SAVE_FRAGMENT = "image_fragment";
 
+    /**
+     * 当前实际使用的下载目录。已保存的 SAF 树和应用专属 file 路径直接使用；
+     * 公共 file 路径仅在已有公共存储权限时使用。不可用时回退到默认目录，且不写回偏好。
+     */
     @Nullable
     public static UniFile getDownloadLocation() {
-        UniFile dir = null;
+        UniFile saved = readSavedDownloadLocation();
+        if (saved != null && canKeepSavedDownloadLocation(saved)) {
+            return saved;
+        }
+        return UniFile.fromFile(AppConfig.getDefaultDownloadDir());
+    }
+
+    /**
+     * 用户曾保存公共 file 下载路径，但当前没有公共存储权限。
+     * 下载会临时改用应用专属目录，授权恢复后原路径重新生效。
+     */
+    public static boolean isSavedPublicDownloadLocationUnavailable() {
+        UniFile saved = readSavedDownloadLocation();
+        if (saved == null) {
+            return false;
+        }
+        Uri uri = saved.getUri();
+        if (uri == null || !"file".equalsIgnoreCase(uri.getScheme())) {
+            return false;
+        }
+        String path = uri.getPath();
+        if (path == null || AppConfig.isUnderAppSpecificStorage(path)) {
+            return false;
+        }
+        return !AppConfig.canUsePublicStorage();
+    }
+
+    @Nullable
+    private static UniFile readSavedDownloadLocation() {
+        String scheme = getString(KEY_DOWNLOAD_SAVE_SCHEME, null);
+        if (scheme == null || scheme.isEmpty()) {
+            return null;
+        }
         try {
             Uri.Builder builder = new Uri.Builder();
-            builder.scheme(getString(KEY_DOWNLOAD_SAVE_SCHEME, null));
+            builder.scheme(scheme);
             builder.encodedAuthority(getString(KEY_DOWNLOAD_SAVE_AUTHORITY, null));
             builder.encodedPath(getString(KEY_DOWNLOAD_SAVE_PATH, null));
             builder.encodedQuery(getString(KEY_DOWNLOAD_SAVE_QUERY, null));
             builder.encodedFragment(getString(KEY_DOWNLOAD_SAVE_FRAGMENT, null));
-            dir = UniFile.fromUri(sContext, builder.build());
+            return UniFile.fromUri(sContext, builder.build());
         } catch (Throwable e) {
             ExceptionUtils.throwIfFatal(e);
-            // Ignore
+            return null;
         }
-        return dir != null ? dir : UniFile.fromFile(AppConfig.getDefaultDownloadDir());
+    }
+
+    /**
+     * SAF 树和应用专属目录不依赖公共存储权限。公共 file 路径只在已授权时保留。
+     */
+    private static boolean canKeepSavedDownloadLocation(@NonNull UniFile dir) {
+        Uri uri = dir.getUri();
+        if (uri == null) {
+            return false;
+        }
+        String scheme = uri.getScheme();
+        if (scheme == null || scheme.isEmpty()) {
+            return false;
+        }
+        if (!"file".equalsIgnoreCase(scheme)) {
+            return true;
+        }
+        String path = uri.getPath();
+        if (path == null) {
+            return false;
+        }
+        if (AppConfig.isUnderAppSpecificStorage(path)) {
+            return true;
+        }
+        return AppConfig.canUsePublicStorage();
     }
 
     public static void putDownloadLocation(@NonNull UniFile location) {
@@ -722,6 +916,17 @@ public class Settings {
 
     public static boolean getMediaScan() {
         return getBoolean(KEY_MEDIA_SCAN, DEFAULT_MEDIA_SCAN);
+    }
+
+    public static final String KEY_SYNC_DOWNLOAD_WHILE_READING = "sync_download_while_reading";
+    private static final boolean DEFAULT_SYNC_DOWNLOAD_WHILE_READING = false;
+
+    public static boolean getSyncDownloadWhileReading() {
+        return getBoolean(KEY_SYNC_DOWNLOAD_WHILE_READING, DEFAULT_SYNC_DOWNLOAD_WHILE_READING);
+    }
+
+    public static void putSyncDownloadWhileReading(boolean value) {
+        putBoolean(KEY_SYNC_DOWNLOAD_WHILE_READING, value);
     }
 
     private static final String KEY_RECENT_DOWNLOAD_LABEL = "recent_download_label";
@@ -755,6 +960,30 @@ public class Settings {
 
     public static void putDefaultDownloadLabel(String value) {
         putString(KEY_DEFAULT_DOWNLOAD_LABEL, value);
+    }
+
+    private static final String KEY_HAS_DEFAULT_ARCHIVER_DOWNLOAD_LABEL =
+            "has_default_archiver_download_label";
+    private static final boolean DEFAULT_HAS_ARCHIVER_DOWNLOAD_LABEL = false;
+
+    public static boolean getHasDefaultArchiverDownloadLabel() {
+        return getBoolean(KEY_HAS_DEFAULT_ARCHIVER_DOWNLOAD_LABEL, DEFAULT_HAS_ARCHIVER_DOWNLOAD_LABEL);
+    }
+
+    public static void putHasDefaultArchiverDownloadLabel(boolean hasDefault) {
+        putBoolean(KEY_HAS_DEFAULT_ARCHIVER_DOWNLOAD_LABEL, hasDefault);
+    }
+
+    private static final String KEY_DEFAULT_ARCHIVER_DOWNLOAD_LABEL =
+            "default_archiver_download_label";
+
+    @Nullable
+    public static String getDefaultArchiverDownloadLabel() {
+        return getString(KEY_DEFAULT_ARCHIVER_DOWNLOAD_LABEL, null);
+    }
+
+    public static void putDefaultArchiverDownloadLabel(@Nullable String value) {
+        putString(KEY_DEFAULT_ARCHIVER_DOWNLOAD_LABEL, value);
     }
 
     private static final String KEY_MULTI_THREAD_DOWNLOAD = "download_thread";
@@ -1463,6 +1692,17 @@ public class Settings {
         putBoolean(KEY_SHOW_READ_PROGRESS, value);
     }
 
+    public static final String KEY_DRAG_DOWNLOAD_GALLERY = "drag_download_gallery";
+
+    public static boolean getDragDownloadGallery() {
+        boolean IS_ENABLE_DRAG_DOWNLOAD_GALLERY = false;
+        return getBoolean(KEY_DRAG_DOWNLOAD_GALLERY, IS_ENABLE_DRAG_DOWNLOAD_GALLERY) ;
+    }
+
+    public static void setDragDownloadGallery(boolean value) {
+        putBoolean(KEY_DRAG_DOWNLOAD_GALLERY, value);
+    }
+
     public static final String KEY_HISTORY_INFO_SIZE = "history_info_size";
 
     public static int DEFAULT_HISTORY_INFO_SIZE = 100;
@@ -1482,11 +1722,11 @@ public class Settings {
 
     public static final String KEY_DOWNLOAD_TIMEOUT = "download_timeout";
 
-    public static int DEFAULT_DOWNLOAD_TIMEOUT = 0;
+    public static int DEFAULT_DOWNLOAD_TIMEOUT = 10;
 
     public static int getDownloadTimeout() {
-        int size = getIntFromStr(KEY_DOWNLOAD_TIMEOUT, DEFAULT_DOWNLOAD_TIMEOUT);
-        return Math.max(size, DEFAULT_DOWNLOAD_TIMEOUT);
+        int timeout = getIntFromStr(KEY_DOWNLOAD_TIMEOUT, DEFAULT_DOWNLOAD_TIMEOUT);
+        return timeout < 0 ? DEFAULT_DOWNLOAD_TIMEOUT : timeout;
     }
 
     public static void setDownloadTimeout(int value) {

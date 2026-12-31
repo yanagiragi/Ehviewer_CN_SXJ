@@ -19,8 +19,9 @@ package com.hippo.ehviewer.client;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.AsyncTask;
+import android.util.Log;
 
-import com.google.firebase.crashlytics.FirebaseCrashlytics;
+import com.hippo.ehviewer.Analytics;
 import com.hippo.ehviewer.EhApplication;
 import com.hippo.ehviewer.client.data.userTag.TagPushParam;
 import com.hippo.ehviewer.client.data.userTag.UserTag;
@@ -68,13 +69,14 @@ public class EhClient {
     public static final int METHOD_GET_NEWS = 24;
     public static final int METHOD_GET_HOME = 25;
     public static final int METHOD_RESET_LIMIT = 26;
+    public static final int METHOD_GET_EDIT_COMMENT = 29;
 
     private final ThreadPoolExecutor mRequestThreadPool;
     private final OkHttpClient mOkHttpClient;
     private final OkHttpClient mImageOkHttpClient;
 
     public EhClient(Context context) {
-        mRequestThreadPool = IoThreadPoolExecutor.getInstance();
+        mRequestThreadPool = IoThreadPoolExecutor.Companion.getInstance();
         mOkHttpClient = EhApplication.getOkHttpClient(context);
         mImageOkHttpClient = EhApplication.getImageOkHttpClient(context);
     }
@@ -150,6 +152,7 @@ public class EhClient {
         @Override
         protected Object doInBackground(Object... params) {
             try {
+                Log.i(TAG, "doInBackground: "+mMethod);
                 switch (mMethod) {
                     case METHOD_SIGN_IN:
                         return EhEngine.signIn(this, mOkHttpClient, (String) params[0], (String) params[1]);
@@ -163,6 +166,9 @@ public class EhClient {
                         return EhEngine.rateGallery(this, mOkHttpClient, (Long) params[0], (String) params[1], (Long) params[2], (String) params[3], (Float) params[4]);
                     case METHOD_GET_COMMENT_GALLERY:
                         return EhEngine.commentGallery(this, mOkHttpClient, (String) params[0], (String) params[1], (String) params[2]);
+                    case METHOD_GET_EDIT_COMMENT:
+                        return EhEngine.getEditComment(this, mOkHttpClient, (Long) params[0], (String) params[1],
+                                (Long) params[2], (String) params[3], (Long) params[4]);
                     case METHOD_GET_GALLERY_TOKEN:
                         return EhEngine.getGalleryToken(this, mOkHttpClient, (Long) params[0], (String) params[1], (Integer) params[2]);
                     case METHOD_GET_FAVORITES:
@@ -221,10 +227,7 @@ public class EhClient {
                 if (!(result instanceof CancelledException)) {
                     if (result instanceof Throwable) {
                         mCallback.onFailure((Exception) result);
-                        boolean enabled = FirebaseCrashlytics.getInstance().isCrashlyticsCollectionEnabled();
-                        if (enabled) {
-                            FirebaseCrashlytics.getInstance().recordException((Throwable) result);
-                        }
+                        Analytics.recordException((Throwable) result);
                     } else {
                         mCallback.onSuccess(result);
                     }
